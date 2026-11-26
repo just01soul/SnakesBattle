@@ -5,12 +5,13 @@
   import type { GameState } from './game/types.ts';
 
   const game = ref<GameState>(createInitialState())
-  const hasCollision = ref(false)
   const GRID_SIZE = 20
 
   function step() {
     game.value = moveSnake(game.value)
-    hasCollision.value = checkCollision(game.value, GRID_SIZE)
+    if (checkCollision(game.value, GRID_SIZE)) {
+      game.value.isGameOver = true
+    }
   }
 
   function spawn() {
@@ -21,7 +22,7 @@
 <template>
   <GameBoard :snake="game.snake" :food="game.food" />
   <button @click="step">Шаг</button>
-  <p v-if="hasCollision" class="text-red-500">Game Over</p>
+  <p v-if="game.isGameOver" class="text-red-500">Game Over</p>
   <button @click="spawn()">spawn</button>
 </template>
 
